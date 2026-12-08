@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>TripSplit</title>
+            <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+                   body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: url('beach.jpg');
+            background-size: cover;       
+            background-position: center; 
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 35px 35px;
+            margin: 0;
+        }
+
+       
+        
+
+        .container {
+            background: rgba(201, 202, 218, 0.94);
+            backdrop-filter: blur(8px);           
+            padding: 28px 30px;
+            border-radius: 16px;
+            box-shadow: 20px 10px 25px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 480px;
+        }
+               
+               body.faded-bg {
+            background: linear-gradient(rgba(255, 255, 255, 0.05), rgba(246, 244, 246, 0.25)), url('beach.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh; 
+        }
+
+
+
+        h1 { color: #1d4ed8; margin: 0 0 5px 0; }
+        h2, h3 { color: #0f012f; }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            margin: 6px 0 12px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 14px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 6px;
+            transition: transform 0.1s ease, background-colour 0.1s ease;
+        }
+         button:hover {
+            background-color: #7446b9; 
+            transform: scale(1.06);    
+        }
+             
+               .page-anim {
+            animation: slideRightPop 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        @keyframes slideRightPop {
+            0% {
+                opacity: 0;
+                transform: translateX(60px) scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1);      
+            }
+        }
+
+    </style>
+
+    </head>
+    
+    <body>
+
+
+
+    <script>
+                        function gotopage(pageId){
+            document.getElementById("page1").style.display = "none";
+            document.getElementById("page2").style.display = "none";
+            document.getElementById("page3").style.display = "none";
+
+            document.getElementById(pageId).style.display = "block";
+
+           
+                       if(pageId == "page2" || pageId == "page3"){
+                document.body.classList.add("faded-bg");
+            } else {
+                document.body.classList.remove("faded-bg");
+            }
+
+        }
+
+
+
+
+        function createtrip(){
+            document.getElementById("Tripform").style.display = "block";
+        }
+        function savetrip(){
+            let name = document.getElementById("start").value;
+            let place = document.getElementById("stop").value;
+        
+            if (name == ""|| place == ""){
+                alert("Fill all details!");
+            }
+                       else{
+                
+                let fullRoute = name;
+                for(let i = 0; i < stops.length; i++){
+                    fullRoute += " ➔ " + stops[i];
+                }
+                fullRoute += " ➔ " + place;
+
+                document.getElementById("result").innerHTML = "Route: " + fullRoute;
+                document.getElementById("membersection").style.display = "block";
+                gotopage("page2");
+            }
+
+        }
+                let stops = [];
+
+        function addstop(){
+            let stopInput = document.getElementById("midstop");
+            let newStop = stopInput.value;
+
+            if(newStop == ""){
+                alert("Add Stop!");
+                return;
+            }
+
+            stops.push(newStop);
+            stopInput.value = "";
+
+            let stopHTML = "";
+            for(let i = 0; i < stops.length; i++){
+                stopHTML += "<li>📍 " + stops[i] + "</li>";
+            }
+            document.getElementById("stoplist").innerHTML = stopHTML;
+        }
+
+        let member = [];
+        let expenses =[];
+            function addmember(){
+
+                let inputbox = document.getElementById("membername");
+                let newmember = inputbox.value;
+
+                if(newmember == ""){
+                    alert("Name Please T_T ");
+                    return;
+                }
+                member.push(newmember);
+
+                inputbox.value="";
+
+                let listHTML = "";
+                let dropdownHTML = '<option value = "">--Paid By --</option>';
+                for(let i = 0;i < member.length; i++){
+
+                    listHTML = listHTML + "<li>" + member[i] + "</li>";
+                    dropdownHTML = dropdownHTML + '<option value="' + member[i] + '">' + member[i] + '</option>'
+                }
+                document.getElementById("memberlist").innerHTML = listHTML;
+                document.getElementById("paidby").innerHTML = dropdownHTML;
+
+                if(member.length>=2){
+                    document.getElementById("nextToExpenseBtn").style.display = "block";
+
+                
+                }
+        }
+        function addexpense(){
+              let desc = document.getElementById("expdesc").value;
+            let amt = Number(document.getElementById("expamt").value);
+            let payer = document.getElementById("paidby").value;
+
+            if(desc == "" || amt <= 0 || payer == ""){
+                alert("Fill expense details properly!");
+                return;
+            }
+
+            expenses.push({ desc: desc, amount: amt, paidBy: payer });
+
+            document.getElementById("expdesc").value = "";
+            document.getElementById("expamt").value = "";
+
+            let expHTML = "";
+            let total = 0;
+
+            for(let i = 0; i < expenses.length; i++){
+                expHTML += "<li>" + expenses[i].desc + " - ₹" + expenses[i].amount + " (Paid by " + expenses[i].paidBy + ")</li>";
+                total += expenses[i].amount;
+            }
+
+            document.getElementById("expenselist").innerHTML = expHTML;
+
+            let perPerson = (total / member.length).toFixed(2);
+            document.getElementById("splitsummary").innerHTML = 
+                "<b>Total Trip Cost:</b> ₹" + total + "<br>" +
+                "<b>Per Person Share:</b> ₹" + perPerson;
+
+
+            let share = total/member.length;
+            let balanceHTML = "<hr><b>Who Owes Whom:</b><ul>";
+            
+            for(let i = 0; i<member.length; i++){
+                let person = member[i];
+                let paidByPerson = 0;
+
+                for (let j=0;j<expenses.length;j++){
+                    if(expenses[j].paidBy == person){
+                        paidByPerson += expenses[j].amount;
+                    }
+                }
+
+                let net = (paidByPerson - share).toFixed(2);
+
+                if(net > 0){
+                    balanceHTML += "<li style='color:green;'><b>" + person + "</b> gets back ₹" + net + "</li>";
+
+                }
+                else if(net<0){
+                    balanceHTML += "<li style='color:red'><b>" + person + "</b> needs to pay ₹" + Math.abs(net).toFixed(2) + "</li>";
+                }
+            
+                else{
+                     balanceHTML += "<li><b>" + person + "</b> is settled (₹0)</li>";
+                }
+
+                
+            }
+
+            balanceHTML +="</ul>";
+            document.getElementById("splitsummary").innerHTML += balanceHTML;
+
+        
+        }
+    </script>
+    <div class = "container">
+        <h1>Welcome</h1>
+        <p>Plan your trip</p>
+        <br>
+
+
+        <div id="page1">
+        <button onclick="createtrip()">Create New Trip</button>
+
+
+        
+        <div id="Tripform" style="display: none;">
+            <h2>Create Your Trip</h2>
+            
+            <p>Trip Start from</p>
+            <input type="text" id="start" placeholder="Enter starting location!">
+            <p>Destination</p>
+            <input type="text" id="stop" placeholder="Enter destination">
+            <br><br>
+            <p>Add Stops in Between (Optional)</p>
+            <input type="text" id="midstop" placeholder="Enter stop (e.g. Varanasi)">
+            <button onclick="addstop()">+ Add Stop</button>
+            <ul id="stoplist"></ul>
+            <button onclick="savetrip()">Save & Next ➡️</button>
+            </div>
+           
+
+        </div>
+    
+        <div id ="page2" style="display: none;">
+            <h3 id="result"></h3>
+            <div id ="membersection" style ="display: none; margin-top: 20px;">
+                 <hr>
+            <h3>Add Member</h3>
+            <input type = "text" id="membername" placeholder = "Enter member's name"/>
+            <button onclick ="addmember()">Add Member</button>
+
+            <ul id = "memberlist"></ul>
+               <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+                    <button onclick="gotopage('page1')">⬅️ Back</button>
+                    <button id="nextToExpenseBtn" style="display: none;" onclick="gotopage('page3')">Next: Expenses ➡️</button>
+                </div>
+    </div>
+        </div>
+            <div id="page3" style="display: none;">
+        <h2>Expenses & Split</h2>
+        <input type="text" id="expdesc" placeholder="What for? (e.g. Food, Cab, etc.)"/>
+        <input type="number" id="expamt" placeholder="Amount (₹)"/>
+
+        <select id="paidby">
+            <option value="">-- Paid By --</option>
+        </select>
+        <br>
+        <button onclick="addexpense()">+ Add Expense</button>
+
+        <h4>Expenses List:</h4>
+        <ul id="expenselist"></ul>
+
+        <hr>
+        <h3>Equal Split & Settlement</h3>
+        <div id="splitsummary" class="summary-box">No expenses yet.</div>
+
+        <br>
+        <button class="btn-secondary" onclick="gotopage('page2')">⬅️ Back</button>
+        <button class="btn-danger" onclick="location.reload()">Reset Trip</button>
+    </div>
+
+          
+    </div>
+    </body>
+</html>
